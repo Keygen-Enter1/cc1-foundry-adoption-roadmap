@@ -187,7 +187,7 @@ Hiện trạng theo tầng (tên thật) và đích (`[B]` Bicep `infra/config/<
 | Project | `cc1-ai-dev` | `cc1-ai-uat` | `cc1-ai-prd` | giữ nguyên |
 | Asset trong project | không có | không có | không có | `agt-* kb-* vs-* ds-* eval-*` [Q] |
 
-**Promote** (GitHub Actions, một pipeline; chưa có workflow): PR merge → deploy DEV → golden test → tag → deploy UAT → approve → deploy PRD. Bicep lo resource · project · deployment; Python lo agent · kb · eval · publish.
+**Promote** (GitHub Actions, một pipeline; chưa có workflow): PR merge → deploy DEV → golden test → tag → deploy UAT → approve → deploy PRD. Bicep lo resource · project · deployment; `azd deploy <agent> -e <stage>` trong [projects/cc1-ai](../../../cc1-ai/README.md) đẩy agent (mỗi agent một dự án `azd` riêng, mỗi stage một môi trường `azd` của agent; chốt 2026-12-03); Python lo kb · eval · ghim version · publish.
 
 **Luồng dữ liệu và kênh** (plan, chưa nối gì):
 
