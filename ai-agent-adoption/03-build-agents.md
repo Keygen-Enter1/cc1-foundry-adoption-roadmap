@@ -72,11 +72,11 @@ Cột "Cần bổ sung" làm chi tiết ở FDY-0006.
 
 ## Phần C · Quy trình phát triển agent tại CC1 (đề xuất 2026-10-29, chờ duyệt · FDY-0005)
 
-Mọi agent đi qua một quy trình chung: đề xuất thành task → viết bản mô tả agent (charter) → build và kiểm thử ở dev → UAT → phát hành prd → vận hành. Ba cổng duyệt G1, G2, G3 và các ngưỡng bên dưới lấy từ tài liệu Tổng quát, mục "Quy trình đưa use case mới lên platform" và mục "Luồng CI/CD". Vai (Lead, trưởng dự án, thành viên dự án, DA, DPO) theo mục "Vai trò & RACI" của cùng tài liệu; 3 vai Platform / Workload / AI CoE ở [tài liệu bước 1, mục B3](01-plan-for-agents.md#b3--sẵn-sàng-tổ-chức-cc1) là nhóm nhiệm vụ, chưa cần ánh xạ với vai RACI (chốt 2026-10-29).
+Mọi agent đi qua một quy trình chung: đề xuất thành task → viết bản mô tả agent (charter) → build và kiểm thử ở dev → UAT → phát hành prd → vận hành. Ba cổng duyệt G1, G2, G3 và các ngưỡng bên dưới lấy từ tài liệu Tổng quát, mục "Quy trình đưa use case mới lên platform" và mục "Luồng CI/CD". Vai (Lead, trưởng dự án, thành viên dự án, DA, DPO) theo mục "Vai trò & RACI" của cùng tài liệu; 3 vai Foundry admin / Foundry builder / AI Center of Excellence ở [tài liệu bước 1, mục B3](01-plan-for-agents.md#b3--sẵn-sàng-tổ-chức-cc1) là nhóm nhiệm vụ, chưa cần ánh xạ với vai RACI (chốt 2026-10-29).
 
 | # | Giai đoạn | Việc chính | Ai | Đầu ra | Cổng | Bước |
 |---|---|---|---|---|---|---|
-| 1 | Đề xuất, chấm điểm | Phiếu đề xuất (intake): vấn đề, người dùng, nguồn và lớp dữ liệu, KPI. Chấm impact / feasibility / data readiness, xếp nhóm A–D như [tài liệu bước 1, mục B1](01-plan-for-agents.md#b1--business-plan-cc1) | Người đề xuất; Lead sàng lọc (nhận hay từ chối, giao trưởng dự án) | Task FDY; dòng trong danh sách agent đã chấm | **G1** (Lead): có trưởng dự án, lớp dữ liệu chấp nhận được (c4 từ chối, c3 cần đánh giá tác động dữ liệu cá nhân (DPIA)), model trong danh mục, chi phí vừa budget, KPI đo được. 130 agent trong catalog đã được lãnh đạo cao nhất yêu cầu, nên G1 chỉ còn kiểm điều kiện, không xét có làm hay không (chốt 2026-10-29) | 1 |
+| 1 | Đề xuất, chấm điểm | Phiếu đề xuất (intake): vấn đề, người dùng, nguồn và lớp dữ liệu, KPI. Chấm impact / feasibility / data readiness, xếp nhóm A–D như [tài liệu bước 1, mục B1](01-plan-for-agents.md#b1--quy-tắc-chọn-và-ưu-tiên-use-case) | Người đề xuất; Lead sàng lọc (nhận hay từ chối, giao trưởng dự án) | Task FDY; dòng trong danh sách agent đã chấm | **G1** (Lead): có trưởng dự án, lớp dữ liệu chấp nhận được (c4 từ chối, c3 cần đánh giá tác động dữ liệu cá nhân (DPIA)), model trong danh mục, chi phí vừa budget, KPI đo được. 130 agent trong catalog đã được lãnh đạo cao nhất yêu cầu, nên G1 chỉ còn kiểm điều kiện, không xét có làm hay không (chốt 2026-10-29) | 1 |
 | 2 | Bản mô tả agent, thiết kế | Bản mô tả agent (charter): agent làm gì, cho ai, được và không được làm gì (theo A2 khối 1); lớp dữ liệu c0–c4; nguồn dữ liệu theo [tài liệu bước 1, mục B4](01-plan-for-agents.md#b4--kiến-trúc-dữ-liệu-cc1); chọn declarative hay Agent Framework + hosted agent (B0); single hay multi-agent (A1) | Trưởng dự án viết; Lead duyệt; DPO nếu c3 | Bản mô tả agent ghi trong task FDY (mẫu chưa có) | Lead duyệt bản mô tả | 2 · 3 |
 | 3 | Build ở dev | Instructions theo cấu trúc A2; tool, knowledge; bộ golden tiếng Việt (bộ câu hỏi mẫu kèm đáp án đúng, dùng để chấm agent), đáp án do DA xác nhận; chạy evaluator (chấm tự động) ở dev; mở PR | Thành viên dự án; DA | Định nghĩa agent trong Git (thư mục `projects/cc1-ai/agents/`); dataset golden. **Bắt buộc sinh agent từ Git bằng `azd deploy`, kể cả ở dev; không tạo tay trên portal** (chốt 2026-10-29; công cụ chốt 2026-12-03) | PR 1 approval + CODEOWNERS; check tĩnh CI (plan) | 3 |
 | 4 | UAT | Promote theo pipeline ở [tài liệu bước 1, mục B2](01-plan-for-agents.md#b2--technology-plan-cc1): merge → dev → tag → uat. Cổng chấm tự động: trả lời đúng ≥85% bộ golden và không tụt quá 3 điểm so với bản trước; bộ safety (câu hỏi xấu phải từ chối) đạt ngưỡng. ≥5 người dùng xác nhận | Lead tạo tag; trưởng dự án xác nhận UAT, dán link vào task | Tag release | **G2** (trưởng dự án): định nghĩa agent nằm trong Git, ≥50 câu golden, đúng ≥85%, safety đạt · **G3** (trưởng dự án + Lead): ≥5 người dùng xác nhận, có mục sổ đăng ký AI, DPO duyệt nếu c3 | 1 · 2 |
@@ -97,13 +97,6 @@ Luật chung: review xong task chỉ chuyển `Pending`, Lead hoặc user mới 
 **Trạng thái 2026-10-29**: mới có mẫu task FDY, quy trình và ngưỡng trong tài liệu Tổng quát (phần lớn ghi plan), script tạo hạ tầng (Bicep) mới chạy thử ở chế độ xem trước (what-if), chưa tạo thật. Chưa có: thư mục `agents/`, script đẩy agent, workflow CI/CD, mẫu intake và charter, bộ golden, evaluator, registry. Chưa agent nào đi qua quy trình.
 
 **Cập nhật 2026-12-03**: đã có [projects/cc1-ai](../../../cc1-ai/README.md), mỗi agent là một dự án `azd` riêng trong `agents/`. Công cụ đẩy agent đã chốt là `azd deploy`, thay cho script Python tự viết (Tổng quát §09). Agent thử nghiệm `agt-0000` đã chạy trên project `cc1-ai-dev`; chưa có agent nghiệp vụ nào đi qua quy trình và chưa có workflow CI/CD.
-
-Việc cần làm:
-- [ ] Mẫu phiếu đề xuất và mẫu bản mô tả agent trong `docs/templates/`.
-- [ ] Định dạng bộ golden và cách DA xác nhận; số câu cho nhóm A.
-- [ ] Chạy thử quy trình với một thí điểm nhóm A bằng declarative agent, đo thời gian từng giai đoạn.
-- [ ] Workflow CI/CD tối thiểu (dev, uat, smoke).
-- [ ] Cập nhật tài liệu Tổng quát (RACI, quy trình đưa use case mới) khi chốt.
 
 **Thuật ngữ dùng trong phần này**
 

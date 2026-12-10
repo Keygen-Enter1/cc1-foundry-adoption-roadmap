@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Draft — phần Microsoft đã tóm tắt; phần CC1 chưa có |
+| **Trạng thái** | Draft — phần Microsoft đã tóm tắt; phần CC1: đã làm quản trị quota và administration (2026-12-10), các mục khác chưa có |
 | **Nguồn** | Trang Manage của Microsoft CAF (link ở cuối), kiểm 2026-10-28 |
 
 ## Phần A · Khung Microsoft
@@ -46,7 +46,11 @@
 
 ## Phần B · Áp dụng tại CC1
 
-_Chưa nghiên cứu. Đây là bước trống nhất cùng với bước 1._
+**Đã thực hiện** (cập nhật 2026-12-10):
+- **Quota**: đang theo dõi chi phí của từng agent và từng model.
+- **Administration**: quản lý toàn bộ project ở một nơi; kiểm soát chi tiết theo từng project và agent.
+
+Các mục còn lại chưa nghiên cứu.
 
 ### B1 · Tích hợp vào nghiệp vụ CC1
 - [ ] Kênh tiếp cận agent: Teams? Power BI? portal? (liên hệ project teams-management).
@@ -59,9 +63,9 @@ _Chưa nghiên cứu. Đây là bước trống nhất cùng với bước 1._
 | Microsoft | CC1 đã có | Cần bổ sung |
 |---|---|---|
 | Lifecycle, kiểm kê | Tổng quát §21 (registry), §22 (lịch định kỳ); Sổ tay §C, §D | [ ] tiêu chí nghỉ hưu agent · [ ] rà quý |
-| Chi phí, quota | Tổng quát §07; Sổ tay §G | [ ] token cap / rate limit · [ ] AI Gateway có dùng không · [ ] rà tháng |
+| Chi phí, quota | Tổng quát §07; Sổ tay §G. **Đã làm**: theo dõi chi phí của từng agent và từng model | [ ] token cap / rate limit · [ ] AI Gateway có dùng không · [ ] rà tháng |
 | Compliance & security liên tục | Sổ tay §B, §I | [ ] Azure Policy scan · [ ] SOC · [ ] red teaming định kỳ |
-| Administration | Tổng quát §04, §20; Sổ tay §A (runbook) | [ ] runbook pause/resume agent · [ ] inventory tự động |
+| Administration | Tổng quát §04, §20; Sổ tay §A (runbook). **Đã làm**: quản lý toàn bộ project, kiểm soát chi tiết theo project và agent | [ ] runbook pause/resume agent · [ ] inventory tự động |
 
 ## Nguồn
 

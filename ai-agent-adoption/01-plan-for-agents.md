@@ -5,7 +5,7 @@
 
 | | |
 |---|---|
-| **Trạng thái** | Draft v0.4 — B2 đã chốt; B1, B3, B4 là đề xuất chờ chủ nghiệp vụ duyệt. Lịch sử thay đổi: FDY-0004 |
+| **Trạng thái** | Draft v0.7 — B2 đã chốt; B1, B3, B4 là đề xuất chờ chủ nghiệp vụ duyệt. Lịch sử thay đổi: FDY-0004 |
 | **Nguồn** | 4 trang Plan của Microsoft CAF (link ở cuối), kiểm 2026-10-28 |
 | **Phạm vi công nghệ** | Chỉ Microsoft Foundry (B2) |
 
@@ -19,7 +19,11 @@
 
 **Khi nào dùng agent**: cần quyết định nhiều bước · dùng nhiều tool/hệ thống theo thứ tự linh hoạt · đầu vào mơ hồ cần diễn giải.
 
-**Chấm điểm ưu tiên** (1–5, ba trục): business impact (khớp chiến lược, giá trị, thời gian change management) · technical feasibility (rủi ro gọi tên được, safeguard đủ, khớp hạ tầng) · user desirability (persona rõ, value proposition rõ, ít kháng cự). Thực hành: không gọi tên được rủi ro thì chưa làm; pilot ở bước khó nhất trước.
+**Chấm điểm ưu tiên** (mỗi trục 1–5)
+- **Tác động nghiệp vụ**: khớp chiến lược công ty đến đâu, giá trị mang lại (tiết kiệm thời gian, chi phí, giảm sai sót), mất bao lâu để người dùng đổi cách làm việc.
+- **Khả thi kỹ thuật**: rủi ro có gọi tên được không, biện pháp phòng ngừa đã đủ chưa, có khớp hạ tầng và dữ liệu đang có không.
+- **Mong muốn của người dùng**: nhóm người dùng có xác định rõ không, lợi ích với họ có rõ không, họ có sẵn sàng dùng hay còn e ngại.
+- Thực hành: không gọi tên được rủi ro thì chưa làm; thí điểm ở bước khó nhất trước.
 
 **Chỉ số thành công**: KPI nền + baseline → KPI làm cổng go/no-go từng giai đoạn → đo tiếp sau go-live, định kỳ rà để sửa / nghỉ hưu / chuyển nguồn lực.
 
@@ -30,17 +34,21 @@ Microsoft Foundry (PaaS): nơi build và chạy agent, không quản lý VM/Kube
 - **Workflows**: điều phối nhiều agent, logic tuần tự / rẽ nhánh / trạng thái.
 - **Model**: Foundry Models (OpenAI, Anthropic, Meta, Mistral, ...), Model Router.
 - **Memory**: managed hoặc bring-your-own (yêu cầu chủ quyền dữ liệu).
+- **Knowledge** (tri thức để agent trả lời có căn cứ): Foundry IQ gồm *knowledge base* (định nghĩa hỏi những nguồn nào, tham số truy xuất) và *knowledge source* (kết nối tới nội dung: Blob Storage, SharePoint, OneLake, web công khai). Quyền đọc của người hỏi được áp lúc truy vấn (đồng bộ ACL ở nguồn có hỗ trợ, theo nhãn Purview). Một phần tính năng đã GA, một phần còn preview ([What is Foundry IQ](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq), kiểm 2026-12-10).
+- **Guardrails** (lớp kiểm soát nội dung vào và ra): một guardrail là một bộ kiểm soát có tên; mỗi kiểm soát gồm loại rủi ro (thù ghét, tình dục, tự hại, bạo lực, tấn công qua prompt trực tiếp và gián tiếp, nội dung có bản quyền; dữ liệu cá nhân và bám sát nhiệm vụ còn preview), điểm chặn (đầu vào người dùng, đầu ra; lời gọi tool và kết quả tool còn preview, chỉ cho agent) và hành động (ghi chú, hoặc ghi chú và chặn). Gán cho model deployment hoặc agent; agent có guardrail riêng thì thay hẳn guardrail của model, không có thì kế thừa. Guardrail cho agent còn preview ([Guardrails and controls overview](https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview), kiểm 2026-12-10).
 - **Tools**: tool catalog, MCP, OpenAPI, Logic Apps, Functions; A2A; publish lên M365 / Agent 365.
 - **Setup**: *basic* (prototype nhanh, không cô lập mạng) · *standard* (kiểm soát dữ liệu/mạng; public networking cho workload không mật, private networking cho workload mật).
 - **Kiểm chứng**: thí nghiệm ngắn, ghi tài liệu, stakeholder duyệt, rồi quyết single hay multi-agent (xem [03-build-agents.md](03-build-agents.md)).
 
-### A3 · Organizational readiness
+### A3 · Tổ chức team
 
-Ba vai: **platform team** (nền tảng, guardrail, kiểm toán chính sách, observability) · **workload team** (sở hữu vòng đời từng agent, yêu cầu nghiệp vụ, dữ liệu miền, tích hợp quy trình) · **AI CoE** (chuẩn chung, tư vấn, đào tạo, đưa RAI vào chính sách).
+Ba vai, mỗi vai kèm nhiệm vụ, kỹ năng và cách đào tạo:
 
-Kỹ năng: prompt engineering · tối ưu & đánh giá agent · đạo đức & quản trị AI · data engineering cho AI (RAG, vector index) · AI security.
-
-Đào tạo: Microsoft Learn miễn phí + chứng chỉ → workshop/hackathon nội bộ → đối tác → mentor và cộng đồng nội bộ. Change management: nói sớm agent làm được/không làm được gì, lãnh đạo khẳng định ưu tiên, ghi nhận đội làm tốt.
+| Vai | Nhiệm vụ | Kỹ năng cần có | Đào tạo |
+|---|---|---|---|
+| **Foundry admin** | Dựng và giữ nền tảng dùng chung: resource, mạng, phân quyền, guardrail, kiểm tra việc tuân thủ chính sách, giám sát và chi phí | Quản trị Azure, bảo mật cho AI, hạ tầng dưới dạng code, giám sát | Microsoft Learn và chứng chỉ quản trị, bảo mật; học từ đối tác triển khai |
+| **Foundry builder** | Sở hữu vòng đời từng agent: yêu cầu nghiệp vụ, dữ liệu của miền nghiệp vụ, build, kiểm thử, tích hợp vào quy trình làm việc | Viết chỉ dẫn cho agent (prompt), tối ưu và đánh giá agent, chuẩn bị dữ liệu cho AI (RAG, vector index) | Microsoft Learn và chứng chỉ AI; workshop, hackathon nội bộ; người đi trước kèm người mới |
+| **AI Center of Excellence** (nhóm chuyên trách chuẩn AI) | Đặt chuẩn chung, tư vấn và duyệt kiến trúc, đào tạo nội bộ, đưa nguyên tắc AI có trách nhiệm vào chính sách; nói sớm với người dùng agent làm được và không làm được gì | Đạo đức và quản trị AI, kiến trúc agent, truyền thông thay đổi | Tài liệu AI có trách nhiệm của Microsoft; cộng đồng chia sẻ nội bộ |
 
 ### A4 · Data architecture
 
@@ -53,36 +61,40 @@ Kỹ năng: prompt engineering · tối ưu & đánh giá agent · đạo đức
 
 _Chỉ ghi trạng thái hiện tại. Lý do, phương án đã loại và lịch sử quyết định nằm ở FDY-0004._
 
-### B1 · Business plan CC1
+### B1 · Quy tắc chọn và ưu tiên use case
 
-**Danh mục use case**: 130 agent trong cc1-agent-list.pdf (EA Final AI Agent Catalog 130 v1.0, 16/10/2026): 14 nhóm nghiệp vụ, 5 team làm (Data, ERP, AI-Chatbot, AI-Knowledge, Công trường số), 3 thí điểm T12/2026, 4 đợt T1–T4/2027. Ngoài ra 4 agent dữ liệu đề xuất thêm (AGT-19..22) gần với ID 6 và ID 105, nên gộp.
+Áp cho mọi use case, có trong catalog hay đề xuất mới. Mục này chỉ ghi quy tắc; kết quả áp lên từng use case ghi trong phiếu đề xuất (intake) và bản mô tả agent (charter) của task FDY, theo quy trình ở Tổng quát §25.
 
-**Đánh giá lại và trọng số** → [01-cc1-agent-list-danh-gia.md](01-plan-for-agents/01-cc1-agent-list-danh-gia.md) (đề xuất, chờ duyệt). Bản chi tiết 13 cột (mã, Khối/Phòng, phân quyền, nguồn dữ liệu, MCP, KB) → sheet "130 agent chi tiết" trong CC1_Foundry_AI_Adoption_Plan_v17.xlsx (nháp AI, FDY-0007). Kết quả tóm tắt:
+**1 · Phân loại trước khi chấm điểm.** Mỗi use case xếp vào đúng một loại; chỉ hai loại đầu cần agent riêng trên Foundry.
 
-| Đánh giá lại | Số | Ý nghĩa |
+| Loại | Dấu hiệu | Làm bằng |
 |---|---|---|
-| Agent | 50 | Cần agent thật trên Foundry: nhiều bước, nhiều tool, có ghi cần duyệt |
-| Data agent | 25 | Hỏi số liệu trên semantic model: Fabric data agent / tool dữ liệu trong Foundry, không cần logic riêng nhiều |
-| RAG | 6 | Hỏi đáp tài liệu cố định, làm bằng RAG thường |
-| Code/ML | 49 | Quy tắc, lịch, đối chiếu, ML dự báo: làm bằng dbt / pipeline / Power BI / rule trong Odoo, không cần agent |
+| Agent | Nhiều bước, nhiều tool hoặc hệ thống, đầu vào mơ hồ, hoặc có ghi cần người duyệt | Agent trên Foundry |
+| Data agent | Hỏi số liệu trên dữ liệu đã mô hình, không cần logic riêng | Fabric data agent trên semantic model, gắn làm tool trong Foundry |
+| RAG | Hỏi đáp, tóm tắt trên tập tài liệu cố định, không cần tool | Knowledge base hoặc vector store |
+| Code/ML | Quy tắc rõ, lịch, đối chiếu, dự báo | dbt, pipeline, Power BI, rule trong Odoo, mô hình ML |
 
-Nghĩa là gần **42 %** catalog không nên là custom agent; đưa về đúng đội (Data/ERP) sẽ giảm tải cho Foundry và giảm rủi ro.
+Use case trùng mục tiêu hoặc trùng nguồn dữ liệu với use case khác thì gộp trước khi chấm. Loại Code/ML trả về đội Data / ERP, không chiếm nguồn lực Foundry.
 
-**Nhóm ưu tiên** (điểm = 0,40 tác động + 0,35 khả thi + 0,25 dữ liệu sẵn; chi tiết trong file đánh giá):
+**2 · Chấm điểm.** Điểm = 0,40 × tác động + 0,35 × khả thi + 0,25 × dữ liệu sẵn, mỗi trục 1–5.
 
-| Nhóm | Số | Làm khi |
-|---|---|---|
-| A (≥ 4,0) | 11 | Trước — toàn bộ chỉ đọc, dữ liệu đã có trên semantic/DW: 100, 102, 104 (dashboard dự án, tồn kho, rủi ro), 5 Compliance/Audit, 54 Project Risk, 108 Project Audit, 60 Safety Compliance, 76 Policy Compliance, 105 NL Data Explorer, 115 Inventory Valuation, 121 Concrete Production Cost |
-| B (3,2–3,99) | 15 | Sau khi nhóm A chạy ổn. Gồm 10 data agent chỉ đọc P2/P3 (18, 39, 42, 47, 13, dashboard 97–103) và 5 agent P1 có ghi trên dữ liệu ERP (30 Invoice Intake, 12 Sales Approval, 20 Procurement Approval, 33 Payment, 118 Concrete Production Order) |
-| C (< 3,2) | 49 | Đợt sau; P2/P3 có ghi, dữ liệu chưa lên Fabric (HR, tài liệu, pháp lý, HSE, tài sản) |
-| D | 55 | Không làm agent trên Foundry; chuyển Data/ERP làm bằng code/RAG |
+| Trục | Cách chấm |
+|---|---|
+| Tác động | Theo mức ưu tiên nghiệp vụ: P1 = 5 · P2 = 3 · P3 = 1 |
+| Khả thi | Chỉ đọc = 5 · có ghi cần duyệt = 2; data agent trên semantic model đã có +1; agent có ghi mà tool ghi chưa có −1 |
+| Dữ liệu sẵn | Đã có trên semantic model / Data Warehouse = 4–5 · có nguồn nhưng chưa mô hình = 3 · chưa lên Fabric = 2; use case thí điểm +1 |
 
-Nhận xét so với catalog: catalog xếp nhiều agent "có ghi" vào Đợt 1 (vd 3 Approval Coordinator, 117 Concrete Load Dispatch, 44–48 dự án). Theo cách chấm ở đây chúng rơi xuống B/C vì cần human-in-the-loop và tool ghi Odoo chưa có. Đề xuất: Đợt 1 chỉ gồm nhóm A + 3 thí điểm; cần user và chủ nghiệp vụ quyết.
+Nhóm: **A** ≥ 4,0 làm trước · **B** 3,2–3,99 làm sau khi nhóm A chạy ổn · **C** < 3,2 đợt sau · **D** = Code/ML hoặc RAG thường, không làm agent riêng trên Foundry.
 
-**Còn thiếu**
-- [ ] Trục *user desirability*: khảo sát nhanh chủ nghiệp vụ cho nhóm A/B (ai dùng, đau ở đâu, có sẵn sàng không).
-- [ ] KPI baseline cho 3 thí điểm (23 Inventory Monitor, 30 Invoice Intake, 82 Knowledge Base) và cổng go/no-go cho PoC 11/2026 (Tổng quát §07).
-- [ ] Chủ nghiệp vụ duyệt bảng phân loại; sau duyệt cập nhật lại catalog gốc.
+**3 · Thứ tự đưa vào đợt.**
+- Chỉ đọc trước, có ghi sau. Agent ghi vào hệ thống nghiệp vụ chỉ vào đợt khi tool ghi qua cổng người duyệt (human-in-the-loop) đã sẵn sàng.
+- Dữ liệu đã có trên semantic model đi trước; dữ liệu chưa lên Fabric chờ đến khi có data product (B4).
+- Không gọi tên được rủi ro thì chưa làm. Mỗi đợt có thí điểm, thí điểm ở bước khó nhất.
+- Mong muốn của người dùng (trục thứ ba của Microsoft) dùng làm điều kiện: chưa có chủ nghiệp vụ nhận đồng sở hữu và nhóm người dùng xác định thì chưa vào đợt.
+
+**4 · Điều kiện để bắt đầu build** (kiểm ở cổng G1, Tổng quát §25): loại và nhóm đã duyệt · chủ nghiệp vụ ký bản mô tả agent · KPI có baseline và ngưỡng go/no-go · nguồn dữ liệu và quyền đã có dòng trong bảng B4.
+
+**5 · Sau go-live.** Đo KPI định kỳ; mỗi quý rà để sửa, nghỉ hưu hoặc chuyển nguồn lực (dừng khi người dùng hoạt động dưới 20 % trong 2 tháng, Tổng quát §25).
 
 ### B2 · Technology plan CC1
 
@@ -92,7 +104,7 @@ Quyết định đã chốt (lý do và lịch sử: FDY-0004; hiện thực IaC
 |---|---|
 | Nền tảng | **Microsoft Foundry** là nơi build và chạy mọi agent. Fabric là nguồn dữ liệu; M365/Teams/Power BI là kênh tiêu thụ. Không dùng Copilot Studio, M365 Copilot agent, GPU/container tự host |
 | Topology | Cách bố trí tài nguyên theo từng tầng: subscription → resource group → Foundry resource → project → asset. **Giữ tên tạo tay** (chốt 2026-10-29): RG `foundry_dev` (dev + uat chung) và `foundry` (prd), resource `cc1-ai-<env>-resource`; Bicep FDY-0003 nhận quản lý resource có sẵn và tạo thêm log/appi/kv/diag. Sơ đồ: mục "Mô hình dev → uat → prd" bên dưới |
-| Project | **Một project cho mọi agent trong mỗi resource**: `cc1-ai-dev` · `cc1-ai-uat` · `cc1-ai-prd` (đã có). Tách project riêng `cc1-ai-<nhóm>-<env>` khi agent cần dữ liệu lớp c2 trở lên hoặc có ghi vào Odoo, vì project là ranh giới RBAC duy nhất trong resource. Asset bên trong: bảng "Asset trong Foundry" bên dưới |
+| Project | **Một project cho mọi agent trong mỗi resource**: `cc1-ai-dev` · `cc1-ai-uat` · `cc1-ai-prd` (đã có). Tách project riêng `cc1-ai-<nhóm>-<env>` khi agent cần dữ liệu từ lớp c2 trở lên hoặc có ghi vào Odoo. Lớp c2 là dữ liệu mật kinh doanh (giá trị hợp đồng, tài chính dự án, dòng tiền) trong thang phân lớp dữ liệu c0–c4 của Tổng quát §08: c0 công khai, c1 nội bộ không có dữ liệu cá nhân, c2 mật kinh doanh, c3 dữ liệu cá nhân, c4 dữ liệu cá nhân nhạy cảm. Lý do tách: project là ranh giới phân quyền (RBAC) duy nhất trong resource. Asset bên trong: bảng "Asset trong Foundry" bên dưới |
 | Subscription | dev + uat: sub tài trợ Microsoft (Sponsored, 5.000 USD; tên thật trong `infra/README.md`). prd: sub trả phí (CSP; tên thật trong `infra/README.md`) ngay từ đầu. Foundry resource không move được giữa subscription, nên subscription là tham số trong `infra/config/<env>.json`; hết credit thì tạo lại dev/uat ở sub mới bằng Bicep |
 | Mạng | Không private networking. Public networking ở cả ba stage; `disableLocalAuth` (chỉ Entra ID) ở uat/prd. Hiện cả ba resource còn bật API key |
 | Model | `gpt-5`, `gpt-5.4-mini`, `text-embedding-3-large`; thêm sau. Chưa stage nào có deployment. Kiểu deployment (GlobalStandard hay Data Zone APAC) và capacity từng stage chưa chốt |
@@ -108,7 +120,7 @@ Asset ở **cấp resource** dùng chung cho mọi project trong resource đó; 
 | Resource | Connection | `conn-<kind>[-<target>]`, kind ∈ `kv` `appi` `srch` `kb` `mcp` | `conn-kv`, `conn-appi`, `conn-kb-catalog` | Target đổi theo stage, tên không đổi |
 | Resource | Guardrail / blocklist | `rai-<profile>` / `bl-<topic>[-vi]` | `rai-standard`, `bl-profanity-vi` | Áp cho deployment hoặc agent |
 | Resource | Project | `cc1-ai-<env>`; tách `cc1-ai-<nhóm>-<env>` | `cc1-ai-dev` | Ngoại lệ duy nhất mang env; nằm trong URL endpoint, bất biến |
-| Project | Agent | `agt-NNNN`, NNNN = ID catalog 4 chữ số (chốt 2026-10-29) | `agt-0100` (Project Dashboard Agent) | Tên agent trên Foundry **không đổi được sau khi tạo**, tối đa 63 ký tự (Learn [Agent development lifecycle](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/development-lifecycle), [Configure agent](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent), kiểm 2026-10-29); mô tả ngắn đặt ở trường description (đổi được), tên cho người dùng đặt ở tên hiển thị Teams |
+| Project | Agent | `agt-NNNN`, NNNN = ID catalog 4 chữ số (chốt 2026-10-29) | `agt-0100` | Tên agent trên Foundry **không đổi được sau khi tạo**, tối đa 63 ký tự (Learn [Agent development lifecycle](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/development-lifecycle), [Configure agent](https://learn.microsoft.com/en-us/azure/foundry/agents/how-to/configure-agent), kiểm 2026-10-29); mô tả ngắn đặt ở trường description (đổi được), tên cho người dùng đặt ở tên hiển thị Teams |
 | Project | Knowledge base (Foundry IQ) | `kb-<usecase>[-<scope>]` | `kb-catalog`, `kb-sop-antoan` | Một kb cho mỗi nhóm người dùng cùng quyền đọc |
 | Project | Knowledge source | `ks-<kind>-<content>`, kind ∈ `blob` `web` `idx` `onelake` `sp` | `ks-blob-catalog`, `ks-sp-quytrinh` | Index/indexer tự sinh giữ tên tự sinh |
 | Project | Vector store (File Search) | `vs-<usecase>[-<content>]` | `vs-catalog` | Dựng lại ở mỗi stage từ corpus trong Git |
@@ -119,15 +131,6 @@ Asset ở **cấp resource** dùng chung cho mọi project trong resource đó; 
 Asset thuộc một agent dùng cùng số: `agt-0100` → `vs-0100`, `kb-0100`, `ds-0100-golden`. Agent ngoài catalog lấy số tiếp theo từ 0131.
 
 **Mô hình dev → uat → prd**
-
-Trạng thái 2026-10-29 (kiểm bằng `az resource list`):
-
-| Sub | Hiện có trên Azure | Bicep sẽ thêm (what-if dev OK, chưa apply) | Việc còn lại |
-|---|---|---|---|
-| Tài trợ | RG `foundry_dev`: `cc1-ai-dev-resource` (project `cc1-ai-dev`), `cc1-ai-uat-resource` (project `cc1-ai-uat`, log/appi tự sinh); 3 resource tạo nhầm `project-cc1-dev-*`, `proj-cc1-*`. Chưa có deployment | tag §16; `cc1-ai-dev-resource-logs`, `-appinsights`; `kv-cc1-ai-<env>-sea`; diagnostic | `deploy.ps1 -Env dev -Apply`, rồi uat; xoá 3 resource tạo nhầm |
-| CSP | RG `foundry`: `cc1-ai-prd-resource` (chưa deployment); `foundry-cc1` + `ai001`–`ai004` là thí nghiệm, giữ lại | tag §16; `kv-cc1-ai-prd-sea`; diagnostic; `lock-nodelete` | `deploy.ps1 -Env prd -Apply` |
-
-Asset bên trong project (agent, kb, vs, eval): chưa tạo ở stage nào.
 
 Sơ đồ pipeline dev → uat → prd. Ký hiệu: không dấu = có trên Azure · `[B]` = trong Bicep, chưa apply · `[Q]` = quy ước §14, chưa có code tạo:
 
@@ -194,7 +197,7 @@ Hiện trạng theo tầng (tên thật) và đích (`[B]` Bicep `infra/config/<
 ```
 Fabric bi_<env> (semantic model, RLS/OLS)  ── Fabric data agent tool ──→  Foundry resource <env>  (data agent, chỉ đọc)
 Fabric ai_<env> (lh_ai_docs, lh_ai_output) ── OneLake indexer / Blob ──→  kb-* · vs-*             (RAG, c0–c1)
-Odoo (API chính thức)                      ── MCP server đã có ────────→  agt-* nhóm B/C          (đọc trước, ghi qua cổng duyệt)
+Odoo (API chính thức)                      ── MCP server đã có ────────→  agt-* có ghi            (đọc trước, ghi qua cổng duyệt)
 Project cc1-ai-prd                         ── Bot Service ─────────────→  Teams "CC1 · <tên nghiệp vụ>"
 Foundry resource <env> (trace, metric)     ── diag ────────────────────→  Log Analytics / App Insights của stage
 ```
@@ -215,33 +218,20 @@ Việc còn mở:
 
 ### B3 · Sẵn sàng tổ chức CC1
 
-**Ba vai** — đã đồng ý chia team theo 3 vai. Chức năng nhiệm vụ đề xuất (để gắn người sau):
+**Ba vai và người đảm nhận** (phân vai 2026-12-10):
 
-| Vai | Nhiệm vụ chính | Đầu ra sở hữu | Gợi ý số người |
+| Vai | Người đảm nhận | Nhiệm vụ chính | Đầu ra sở hữu |
 |---|---|---|---|
-| **Platform** | Dựng và giữ 3 Foundry resource, project, IaC, CI/CD, identity/RBAC, mạng, quota, giám sát, chi phí; cưỡng chế luật F1–F10 và guardrail; vận hành runbook | Repo hạ tầng, pipeline, dashboard giám sát, registry agent | 1–2 |
-| **Workload** | Mỗi agent/nhóm agent: viết yêu cầu nghiệp vụ, instructions, chọn tool/knowledge, golden test, UAT với chủ nghiệp vụ, tích hợp vào kênh dùng, theo dõi chất lượng sau go-live | Thư mục agent trong repo, bộ test, tài liệu use case | theo đợt; tối thiểu 2 |
-| **AI CoE** | Chuẩn chung (template agent, instruction, evaluator), review kiến trúc trước khi lên prd, chính sách RAI, đào tạo nội bộ, đầu mối với chủ nghiệp vụ và Pháp chế/DPO | Bộ chuẩn, lịch đào tạo, quyết định kiến trúc | 1, có thể kiêm |
+| **Foundry admin** | Nghĩa, Chức | Dựng và giữ 3 Foundry resource, project, IaC, CI/CD, identity/RBAC, mạng, quota, giám sát, chi phí; cưỡng chế luật F1–F10 và guardrail; vận hành runbook | Repo hạ tầng, pipeline, dashboard giám sát, registry agent |
+| **Foundry builder** | Nam, Linh, Phương Anh, Thủy, Trân, Toàn | Mỗi agent/nhóm agent: viết yêu cầu nghiệp vụ, instructions, chọn tool/knowledge, golden test, UAT với chủ nghiệp vụ, tích hợp vào kênh dùng, theo dõi chất lượng sau go-live | Thư mục agent trong repo, bộ test, tài liệu use case |
+| **AI Center of Excellence** | Nghĩa, Thủy, Phương Anh | Chuẩn chung (template agent, instruction, evaluator), review kiến trúc trước khi lên prd, chính sách RAI, đào tạo nội bộ, đầu mối với chủ nghiệp vụ và Pháp chế/DPO | Bộ chuẩn, lịch đào tạo, quyết định kiến trúc |
 
-Ánh xạ vào RACI hiện có (Tổng quát §20): [ ] cần đối chiếu từng dòng RACI với 3 vai; dự kiến Platform = "Platform Owner/Operator", Workload = "Agent Owner", CoE = "Architect/Reviewer".
+Ánh xạ vào RACI hiện có (Tổng quát §20): [ ] cần đối chiếu từng dòng RACI với 3 vai; dự kiến Foundry admin = "Platform Owner/Operator", Foundry builder = "Agent Owner", AI Center of Excellence = "Architect/Reviewer".
 
-**Kỹ năng và chứng chỉ** — để xin ngân sách. Tên và mã kiểm trên Microsoft Learn ngày 2026-10-28; giá thi vùng Việt Nam cần xác nhận lại khi lập ngân sách.
+**Change management** — gợi ý khung đơn giản, phù hợp quy mô team nhỏ và use case trải nhiều phòng ban:
 
-| Vai | Chứng chỉ đề xuất | Mục tiêu |
-|---|---|---|
-| Tất cả | **AI-900** Azure AI Fundamentals | Ngôn ngữ chung, 1–2 tuần |
-| Workload, CoE | **AI-102** Azure AI Engineer Associate | Build agent trên Foundry, RAG, evaluation, Content Safety |
-| Platform | **AZ-104** Azure Administrator (hoặc AZ-900 nếu mới) + **AZ-400** DevOps Engineer (tuỳ chọn) | Identity, mạng, RBAC, IaC, pipeline |
-| Platform, CoE | **SC-900** Security, Compliance & Identity Fundamentals | Entra, Purview, DLP cho FDY-0002 |
-| Data (phụ trợ) | **DP-600** Fabric Analytics Engineer / **DP-700** Fabric Data Engineer | Semantic model, OneLake, data agent |
-| Bổ sung | Microsoft Applied Skills về generative AI / agent trên Foundry (không cần thi tập trung) | Kiểm chứng kỹ năng nhanh |
-
-Lộ trình học miễn phí: Foundry learning path, tutorial "Build and evaluate an enterprise agent", AI Skills Navigator. Đề xuất ngân sách: [ ] số người × (lệ phí thi + 1 khoá luyện thi nếu cần); [ ] 1 workshop nội bộ 1 ngày sau khi 2–3 người có AI-102.
-
-**Change management** — gợi ý khung đơn giản, phù hợp quy mô team nhỏ và 130 use case trải nhiều phòng ban:
-
-1. **Thông điệp một trang** từ lãnh đạo: vì sao làm, agent *không* thay người duyệt (nguyên tắc "agent chỉ đọc, gợi ý, soạn nháp; mọi ghi vào Odoo phải có người bấm duyệt" đã có trong catalog), lộ trình 4 đợt.
-2. **Chủ nghiệp vụ là đồng sở hữu**: mỗi agent nhóm A/B có 1 người nghiệp vụ ký tên trong charter (xem bước 3), tham gia UAT, nhận báo cáo KPI.
+1. **Thông điệp một trang** từ lãnh đạo: vì sao làm, agent *không* thay người duyệt (nguyên tắc "agent chỉ đọc, gợi ý, soạn nháp; mọi ghi vào Odoo phải có người bấm duyệt" đã có trong catalog), lộ trình theo đợt.
+2. **Chủ nghiệp vụ là đồng sở hữu**: mỗi agent có 1 người nghiệp vụ ký tên trong charter (xem bước 3), tham gia UAT, nhận báo cáo KPI.
 3. **Kênh Teams "AI agent CC1"**: thông báo release, hỏi đáp, thu feedback; 1 buổi demo 30 phút mỗi đợt.
 4. **Đào tạo người dùng cuối theo đợt**: 1 giờ/nhóm nghiệp vụ, nội dung: hỏi thế nào, agent làm được/không làm được gì, cách báo lỗi.
 5. **Đo và công bố**: mỗi quý công bố KPI (số lượt dùng, thời gian tiết kiệm, tỷ lệ trả lời đúng) và ghi nhận phòng ban dùng tốt.
@@ -257,14 +247,8 @@ Microsoft có bộ "Agent Success Kit" trên adoption.microsoft.com, dùng làm 
 
 | Data domain | Nhóm agent dùng | Cách truy xuất | Nguồn chứng nhận | Permission | Trạng thái |
 |---|---|---|---|---|---|
-| Số liệu ERP đã mô hình (dự án, tồn kho, tài chính, mua sắm, kinh doanh, bê tông) | Data agent nhóm A/B (100, 102, 104, 105, 115, 121, ...) | **Fabric data agent trên semantic model** làm tool trong Foundry (search bằng ngôn ngữ tự nhiên → DAX/SQL) | Semantic model đã publish, có mô tả measure, DA duyệt | Kế thừa RLS/OLS của semantic model; identity passthrough người hỏi | Đề xuất |
-| Giao dịch thời gian thực và ghi vào Odoo (nhóm B/C có ghi) | Agent có ghi | **MCP server Odoo đã có** (truy vấn + ghi). Agent dùng read-only trước; bật ghi sau khi có cổng duyệt | API Odoo chính thức | Agent identity riêng + human-in-the-loop | Có MCP, chưa nối vào Foundry |
-| Dữ liệu chưa lên Fabric (HR, HSE, tài sản, pháp lý) | Nhóm C | Chưa cung cấp; chờ đưa vào DW/semantic | — | — | Chưa làm |
-
-Việc cần làm:
-- [ ] Liệt kê semantic model hiện có theo domain; ứng viên đầu tiên đủ mô tả để làm data agent: `sm_bi_models` (đã có RLS/OLS 3 persona, cùng phiên bản ở `bi_uat`/`bi_prd`, Tích hợp Fabric Q16). Kiểm các model khác của QTDAXL, TAICHINHXAYLAP, SLA_report, SANLUONGDODANG.
-- [ ] Thử 1 Fabric data agent trên `sm_bi_models` làm tool cho agent 100 (nhóm A, điểm cao nhất).
-- [ ] MCP server Odoo (đã có, quyền truy vấn và ghi): ghi vào tài liệu nơi chạy, ai sở hữu, cách xác thực; đăng ký làm connection kiểu `conn-mcp` (§14) ở dev với quyền đọc trước.
+| Số liệu ERP đã mô hình (dự án, tồn kho, tài chính, mua sắm, kinh doanh, bê tông) | Data agent và agent chỉ đọc số liệu | **Fabric data agent trên semantic model** làm tool trong Foundry (search bằng ngôn ngữ tự nhiên → DAX/SQL) | Semantic model đã publish, có mô tả measure, DA duyệt | Kế thừa RLS/OLS của semantic model; identity passthrough người hỏi | Đề xuất |
+| Giao dịch thời gian thực và ghi vào Odoo | Agent có ghi | **MCP server Odoo đã có** (truy vấn + ghi). Agent dùng read-only trước; bật ghi sau khi có cổng duyệt | API Odoo chính thức | Agent identity riêng + human-in-the-loop | Có MCP, chưa nối vào Foundry |
 
 ## Nguồn
 
@@ -272,5 +256,6 @@ Việc cần làm:
 - https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/technology-solutions-plan-strategy
 - https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/organization-people-readiness-plan
 - https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ai-agents/data-architecture-plan
-- Chứng chỉ: https://learn.microsoft.com/en-us/credentials/ (AI-900, AI-102, AZ-104, SC-900, DP-600, DP-700; kiểm 2026-10-28)
+- Foundry IQ: https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/what-is-foundry-iq (kiểm 2026-12-10)
+- Guardrails: https://learn.microsoft.com/en-us/azure/foundry/guardrails/guardrails-overview (kiểm 2026-12-10)
 - Agent Success Kit: https://adoption.microsoft.com/ai-agents/success-kit/
